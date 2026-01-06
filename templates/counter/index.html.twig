@@ -1,0 +1,146 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}لیست شمارش‌ها{% endblock %}
+
+{% block header %}لیست شمارش‌ها{% endblock %}
+
+{% block body %}
+    <div class="max-w-7xl mx-auto animate-fade-in-up">
+        <!-- Header Section -->
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">شمارش‌ها</h1>
+                <p class="text-sm text-gray-600 dark:text-gray-400">مشاهده تمام شمارش‌های انجام شده</p>
+            </div>
+        </div>
+
+        <!-- Counters Table -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden card-hover">
+            <div class="overflow-x-auto -mx-4 sm:mx-0">
+                <table class="w-full min-w-[800px]">
+                    <thead class="bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+                        <tr>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">شناسه</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">محصول</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">بارکد محصول</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">تعداد</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">انبار</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">کاربر</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">تاریخ</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                        {% for counter in counters %}
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 animate-fade-in">
+                                <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
+                                    #{{ counter.id }}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-800 dark:text-gray-200 font-medium">
+                                    {{ counter.product.name }}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400 font-mono">
+                                    {{ counter.product.barcode ?? '-' }}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm font-medium">
+                                    <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
+                                        {{ counter.quantity }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
+                                    <div class="flex flex-col">
+                                        <span class="font-medium">{{ counter.warehouse.name }}</span>
+                                        <span class="text-xs text-gray-500 dark:text-gray-500 font-mono">({{ counter.warehouse.code }})</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
+                                    {{ counter.user.displayName ?? counter.user.userIdentifier }}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
+                                    {{ counter.createdAt|persian_date('Y/m/d H:i') }}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm font-medium">
+                                    <div class="flex items-center space-x-2 space-x-reverse">
+                                        {% if is_granted('ROLE_ADMIN') %}
+                                            <a href="{{ path('app_counter_edit', {'id': counter.id}) }}"
+                                               class="inline-flex items-center px-2.5 py-1.5 text-xs bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300 rounded-lg hover:bg-yellow-200 dark:hover:bg-yellow-800 transition-all duration-200 transform hover:scale-105">
+                                                <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                </svg>
+                                                ویرایش
+                                            </a>
+                                            <button type="button"
+                                                    data-action="click->delete-modal#open"
+                                                    data-delete-url="{{ path('app_counter_delete', {'id': counter.id}) }}"
+                                                    data-delete-token="{{ csrf_token('delete' ~ counter.id) }}"
+                                                    data-delete-title="حذف شمارش"
+                                                    data-delete-message="آیا مطمئن هستید که می‌خواهید این شمارش را حذف کنید؟"
+                                                    class="inline-flex items-center px-2.5 py-1.5 text-xs bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded-lg hover:bg-red-200 dark:hover:bg-red-800 transition-all duration-200 transform hover:scale-105">
+                                                <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                </svg>
+                                                حذف
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="px-6 py-12 text-center">
+                                    <div class="flex flex-col items-center justify-center space-y-4">
+                                        <svg class="w-16 h-16 text-gray-400 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                                        </svg>
+                                        <p class="text-gray-500 dark:text-gray-400 text-base font-medium">هیچ شمارشی یافت نشد</p>
+                                        {% if is_granted('ROLE_INVENTORY_EDIT') %}
+                                            <a href="{{ path('app_counter_new') }}"
+                                               class="inline-flex items-center px-3 py-1.5 text-sm bg-green-600 hover:bg-green-700 text-white rounded-lg transition-all duration-200">
+                                                ثبت اولین شمارش
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if totalPages > 1 %}
+                <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                    <div class="text-sm text-gray-600 dark:text-gray-400">
+                        نمایش {{ ((page - 1) * perPage) + 1 }} تا {{ min(page * perPage, totalCounters) }} از {{ totalCounters }} شمارش
+                    </div>
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        {% if page > 1 %}
+                            <a href="{{ path('app_counter_index', {'page': page - 1}) }}"
+                               class="px-4 py-2 text-sm bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 transition-all duration-200">
+                                قبلی
+                            </a>
+                        {% endif %}
+
+                        {% for p in range(max(1, page - 2), min(totalPages, page + 2)) %}
+                            {% if p == page %}
+                                <span class="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg">{{ p }}</span>
+                            {% else %}
+                                <a href="{{ path('app_counter_index', {'page': p}) }}"
+                                   class="px-4 py-2 text-sm bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 transition-all duration-200">
+                                    {{ p }}
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page < totalPages %}
+                            <a href="{{ path('app_counter_index', {'page': page + 1}) }}"
+                               class="px-4 py-2 text-sm bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 transition-all duration-200">
+                                بعدی
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

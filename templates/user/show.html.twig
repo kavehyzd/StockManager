@@ -1,0 +1,130 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}جزئیات کاربر{% endblock %}
+
+{% block header %}جزئیات کاربر{% endblock %}
+
+{% block body %}
+    <div class="max-w-4xl mx-auto animate-fade-in-up">
+        <!-- Back Button -->
+        <div class="mb-6">
+            <a href="{{ path('app_user_index') }}" 
+               class="group inline-flex items-center space-x-2 space-x-reverse text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all duration-200">
+                <svg class="w-5 h-5 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+                <span class="text-sm font-medium">بازگشت به لیست</span>
+            </a>
+        </div>
+
+        <!-- User Details Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden transform transition-all duration-300 hover:shadow-3xl">
+            <!-- Header Gradient -->
+            <div class="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-8 relative overflow-hidden">
+                <div class="absolute inset-0 bg-black opacity-10"></div>
+                <div class="relative flex items-center justify-between">
+                    <div class="flex items-center space-x-4 space-x-reverse">
+                        <div class="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center border-2 border-white/30 shadow-xl">
+                            <span class="text-white font-bold text-3xl">
+                                {{ user.displayName|slice(0, 1)|upper }}
+                            </span>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold text-white mb-1">{{ user.displayName }}</h2>
+                            <p class="text-white/80 text-sm">شناسه: #{{ user.id }}</p>
+                        </div>
+                    </div>
+                    {% if is_granted('ROLE_USER_MANAGE') %}
+                        <a href="{{ path('app_user_edit', {'id': user.id}) }}" 
+                           class="group inline-flex items-center space-x-2 space-x-reverse px-6 py-3 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                            <svg class="w-5 h-5 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                            </svg>
+                            <span class="font-semibold">ویرایش</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Details -->
+            <div class="p-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="p-6 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 rounded-xl border border-gray-200 dark:border-gray-600 shadow-md hover:shadow-lg transition-all duration-300">
+                        <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-3">نام</label>
+                        <p class="text-gray-900 dark:text-white font-bold text-lg">{{ user.firstName ?? '-' }}</p>
+                    </div>
+
+                    <div class="p-6 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 rounded-xl border border-gray-200 dark:border-gray-600 shadow-md hover:shadow-lg transition-all duration-300">
+                        <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-3">نام خانوادگی</label>
+                        <p class="text-gray-900 dark:text-white font-bold text-lg">{{ user.lastName ?? '-' }}</p>
+                    </div>
+
+                    <div class="p-6 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 rounded-xl border border-gray-200 dark:border-gray-600 shadow-md hover:shadow-lg transition-all duration-300">
+                        <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-3">نام کاربری</label>
+                        <p class="text-gray-900 dark:text-white font-bold text-lg">{{ user.username }}</p>
+                    </div>
+
+                    <div class="p-6 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 rounded-xl border border-gray-200 dark:border-gray-600 shadow-md hover:shadow-lg transition-all duration-300">
+                        <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-3">نقش‌ها</label>
+                        {% set roleLabels = {
+                            'ROLE_DASHBOARD_VIEW': 'مشاهده داشبورد',
+                            'ROLE_INVENTORY_VIEW': 'انبارگردانی - مشاهده',
+                            'ROLE_INVENTORY_EDIT': 'انبارگردانی - ثبت/ویرایش',
+                            'ROLE_PRODUCT_VIEW': 'محصولات - مشاهده',
+                            'ROLE_PRODUCT_MANAGE': 'محصولات - ایجاد/ویرایش/حذف',
+                            'ROLE_PRODUCT_IMPORT_EXPORT': 'محصولات - ورود/خروج اکسل',
+                            'ROLE_WAREHOUSE_VIEW': 'انبارها - مشاهده',
+                            'ROLE_WAREHOUSE_MANAGE': 'انبارها - ایجاد/ویرایش/حذف',
+                            'ROLE_USER_VIEW': 'کاربران - مشاهده',
+                            'ROLE_USER_MANAGE': 'کاربران - ایجاد/ویرایش/حذف',
+                            'ROLE_ADMIN': 'مدیر ارشد',
+                            'ROLE_USER': 'کاربر'
+                        } %}
+                        <div class="flex flex-wrap gap-2">
+                            {% for role in user.roles %}
+                                <span class="inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold shadow-md bg-gradient-to-r from-blue-100 to-blue-200 text-blue-800 dark:from-blue-900 dark:to-blue-800 dark:text-blue-200">
+                                    {{ roleLabels[role] ?? role }}
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Work Summary -->
+                {% if workSummary is defined %}
+                    <div class="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-xl p-6 text-white">
+                        <h3 class="text-xl font-bold mb-4 flex items-center space-x-2 space-x-reverse">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            <span>گزارش خلاصه کارکرد</span>
+                        </h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-white/20 backdrop-blur-sm rounded-lg p-4">
+                                <p class="text-xs text-white/80 mb-1">مجموع تعداد</p>
+                                <p class="text-2xl font-bold">{{ workSummary.totalQuantity|number_format(0) }}</p>
+                            </div>
+                            <div class="bg-white/20 backdrop-blur-sm rounded-lg p-4">
+                                <p class="text-xs text-white/80 mb-1">تعداد محصولات</p>
+                                <p class="text-2xl font-bold">{{ workSummary.totalProducts }}</p>
+                            </div>
+                            <div class="bg-white/20 backdrop-blur-sm rounded-lg p-4">
+                                <p class="text-xs text-white/80 mb-1">تعداد شمارش</p>
+                                <p class="text-2xl font-bold">{{ workSummary.totalCounts }}</p>
+                            </div>
+                            <div class="bg-white/20 backdrop-blur-sm rounded-lg p-4">
+                                <p class="text-xs text-white/80 mb-1">اولین شمارش</p>
+                                <p class="text-sm font-semibold">{{ workSummary.firstCount ? workSummary.firstCount|persian_date('Y/m/d') : '-' }}</p>
+                            </div>
+                        </div>
+                        {% if workSummary.lastCount %}
+                            <div class="mt-4 text-sm text-white/80">
+                                آخرین شمارش: {{ workSummary.lastCount|persian_date }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

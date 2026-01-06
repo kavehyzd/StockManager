@@ -1,0 +1,72 @@
+{{ form_start(form, {'attr': {'class': 'space-y-6'}}) }}
+    <div class="space-y-5">
+        <div class="transform transition-all duration-300 hover:scale-[1.01]">
+            {{ form_label(form.firstName, null, {'label_attr': {'class': 'block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2'}}) }}
+            {{ form_widget(form.firstName, {'attr': {'class': 'w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:border-indigo-500 dark:focus:border-indigo-400 transition-all duration-200 shadow-sm hover:shadow-md'}}) }}
+            {{ form_errors(form.firstName) }}
+        </div>
+
+        <div class="transform transition-all duration-300 hover:scale-[1.01]">
+            {{ form_label(form.lastName, null, {'label_attr': {'class': 'block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2'}}) }}
+            {{ form_widget(form.lastName, {'attr': {'class': 'w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:border-indigo-500 dark:focus:border-indigo-400 transition-all duration-200 shadow-sm hover:shadow-md'}}) }}
+            {{ form_errors(form.lastName) }}
+        </div>
+
+        <div class="transform transition-all duration-300 hover:scale-[1.01]">
+            {{ form_label(form.username, null, {'label_attr': {'class': 'block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2'}}) }}
+            {{ form_widget(form.username, {'attr': {'class': 'w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:border-indigo-500 dark:focus:border-indigo-400 transition-all duration-200 shadow-sm hover:shadow-md'}}) }}
+            {{ form_errors(form.username) }}
+        </div>
+
+        <div class="space-y-3">
+            {{ form_label(form.roles, null, {'label_attr': {'class': 'block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1'}}) }}
+            {% set grouped = {} %}
+            {% for child in form.roles %}
+                {% set group = child.vars.attr['data-group'] ?? 'سایر' %}
+                {% set grouped = grouped|merge({ (group): (grouped[group]|default([]))|merge([child]) }) %}
+            {% endfor %}
+            <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 space-y-4">
+                {% for group, items in grouped %}
+                    <div class="space-y-2">
+                        <div class="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200">
+                            {{ group }}
+                        </div>
+                        <div class="grid gap-2 sm:grid-cols-2">
+                            {% for child in items %}
+                                <label class="flex items-center space-x-2 space-x-reverse rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-750 px-3 py-2 hover:border-indigo-400 dark:hover:border-indigo-300 transition-colors duration-150">
+                                    {{ form_widget(child, {'attr': {'class': 'h-4 w-4 text-indigo-600 focus:ring-indigo-500 rounded'}}) }}
+                                    <span class="text-sm text-gray-800 dark:text-gray-500">
+                                        {{ child.vars.label }}
+                                    </span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            {{ form_errors(form.roles) }}
+        </div>
+
+        <div class="transform transition-all duration-300 hover:scale-[1.01]">
+            {{ form_label(form.password, null, {'label_attr': {'class': 'block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2'}}) }}
+            {{ form_widget(form.password, {'attr': {'class': 'w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:border-indigo-500 dark:focus:border-indigo-400 transition-all duration-200 shadow-sm hover:shadow-md'}}) }}
+            {{ form_errors(form.password) }}
+        </div>
+    </div>
+
+    <div class="flex items-center justify-end space-x-3 space-x-reverse pt-6 border-t border-gray-200 dark:border-gray-700">
+        <a href="{{ path('app_user_index') }}"
+           class="group px-6 py-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 transform hover:scale-105 shadow-sm hover:shadow-md">
+            <span class="font-semibold">انصراف</span>
+        </a>
+        <button type="submit"
+                class="group px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 font-semibold">
+            <span class="flex items-center space-x-2 space-x-reverse">
+                <svg class="w-5 h-5 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>{{ button_label|default('ذخیره') }}</span>
+            </span>
+        </button>
+    </div>
+{{ form_end(form) }}

@@ -1,11 +1,32 @@
 security:
+    role_hierarchy:
+        ROLE_PRODUCT_MANAGE: [ROLE_PRODUCT_VIEW]
+        ROLE_WAREHOUSE_MANAGE: [ROLE_WAREHOUSE_VIEW]
+        ROLE_USER_MANAGE: [ROLE_USER_VIEW]
+        ROLE_INVENTORY_EDIT: [ROLE_INVENTORY_VIEW]
+        ROLE_ADMIN: [
+            ROLE_DASHBOARD_VIEW,
+            ROLE_PRODUCT_VIEW,
+            ROLE_PRODUCT_MANAGE,
+            ROLE_PRODUCT_IMPORT_EXPORT,
+            ROLE_WAREHOUSE_VIEW,
+            ROLE_WAREHOUSE_MANAGE,
+            ROLE_USER_VIEW,
+            ROLE_USER_MANAGE,
+            ROLE_INVENTORY_VIEW,
+            ROLE_INVENTORY_EDIT
+        ]
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
-        users_in_memory: { memory: null }
+        # used to reload user from session & other features (e.g. switch_user)
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: username
 
     firewalls:
         dev:
@@ -14,7 +35,12 @@ security:
             security: false
         main:
             lazy: true
-            provider: users_in_memory
+            provider: app_user_provider
+            custom_authenticator: App\Security\AppCustomAuthenticator
+            logout:
+                path: app_logout
+                # where to redirect after logout
+                # target: app_any_route
 
             # Activate different ways to authenticate:
             # https://symfony.com/doc/current/security.html#the-firewall
@@ -24,7 +50,10 @@ security:
 
     # Note: Only the *first* matching rule is applied
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
+         - { path: ^/login, roles: PUBLIC_ACCESS }
+         - { path: ^/assets, roles: PUBLIC_ACCESS }
+         - { path: ^/build, roles: PUBLIC_ACCESS }
+         - { path: ^/, roles: ROLE_USER }
         # - { path: ^/profile, roles: ROLE_USER }
 
 when@test:

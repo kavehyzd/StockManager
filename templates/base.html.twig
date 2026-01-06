@@ -1,17 +1,253 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="fa" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+    <title>{% block title %}پنل مدیریت انبار{% endblock %}</title>
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><text y='1.2em' font-size='96'>📦</text></svg>">
+
+    <!-- PWA -->
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="مدیریت انبار">
+    <link rel="apple-touch-icon" href="{{ asset('icon-192.png') }}">
+
+    <!-- Vazir Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazir:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- IranYekan Font -->
+    <link rel="stylesheet" href="{{ asset('fonts/css/fontiran.css') }}">
+
+    {% block stylesheets %}
+        <link rel="stylesheet" href="{{ asset('build/tailwind.css') }}">
+    {% endblock %}
+
+    {% block javascripts %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+        <script>
+            // Register Service Worker for PWA
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('{{ asset('sw.js') }}')
+                        .then((registration) => {
+                            console.log('Service Worker registered:', registration);
+                        })
+                        .catch((error) => {
+                            console.log('Service Worker registration failed:', error);
+                        });
+                });
+            }
+        </script>
+    {% endblock %}
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300" data-controller="delete-modal">
+    <!-- Loading Overlay -->
+    <div data-controller="loading" data-loading-loading-value="true" class="fixed inset-0 z-50 flex items-center justify-center bg-white dark:bg-gray-900 transition-opacity duration-300" data-loading-target="spinner">
+        <div class="flex flex-col items-center space-y-4">
+            <div class="spinner w-12 h-12 border-4 border-blue-200 dark:border-blue-800 border-t-blue-600 dark:border-t-blue-400 rounded-full"></div>
+            <p class="text-gray-600 dark:text-gray-400 animate-pulse">در حال بارگذاری...</p>
+        </div>
+    </div>
+
+    <div data-loading-target="content" class="min-h-screen flex flex-col" data-controller="mobile-menu">
+        <!-- Mobile Overlay -->
+        <div data-mobile-menu-target="overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden transition-opacity duration-300"></div>
+
+        <!-- Sidebar -->
+        <aside data-mobile-menu-target="sidebar" class="fixed right-0 top-0 h-full w-64 bg-white dark:bg-gray-800 shadow-xl border-l border-gray-200 dark:border-gray-700 transform transition-transform duration-300 z-50 translate-x-full lg:translate-x-0">
+            <div class="flex flex-col h-full">
+                <!-- Logo -->
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-white flex items-center space-x-2 space-x-reverse">
+                        <span class="text-2xl">📦</span>
+                        <span>مدیریت انبار</span>
+                    </h2>
+                    <!-- Close Button (Mobile Only) -->
+                    <button data-action="click->mobile-menu#close" class="lg:hidden p-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+                    {% if is_granted('ROLE_DASHBOARD_VIEW') %}
+                        <a href="{{ path('app_default') }}"
+                           class="flex items-center space-x-3 space-x-reverse px-4 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700 transition-all duration-200 group">
+                            <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                            </svg>
+                            <span class="font-medium">خانه</span>
+                        </a>
+                    {% endif %}
+
+                    {% if is_granted('ROLE_PRODUCT_VIEW') %}
+                        <a href="{{ path('app_product_index') }}"
+                           class="flex items-center space-x-3 space-x-reverse px-4 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700 transition-all duration-200 group">
+                            <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                            </svg>
+                            <span class="font-medium">محصولات</span>
+                        </a>
+                    {% endif %}
+
+                    {% if is_granted('ROLE_INVENTORY_VIEW') %}
+                        <a href="{{ path('app_inventory_index') }}"
+                           class="flex items-center space-x-3 space-x-reverse px-4 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700 transition-all duration-200 group">
+                            <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                            </svg>
+                            <span class="font-medium">انبارگردانی</span>
+                        </a>
+                    {% endif %}
+
+                    {% if is_granted('ROLE_INVENTORY_EDIT') %}
+                        <a href="{{ path('app_counter_index') }}"
+                           class="flex items-center space-x-3 space-x-reverse px-4 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700 transition-all duration-200 group">
+                            <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                            </svg>
+                            <span class="font-medium">لیست شمارش‌ها</span>
+                        </a>
+                    {% endif %}
+
+                    {% if is_granted('ROLE_WAREHOUSE_VIEW') %}
+                        <a href="{{ path('app_warehouse_index') }}"
+                           class="flex items-center space-x-3 space-x-reverse px-4 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700 transition-all duration-200 group">
+                            <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                            </svg>
+                            <span class="font-medium">انبار</span>
+                        </a>
+                    {% endif %}
+
+                    {% if is_granted('ROLE_USER_VIEW') %}
+                        <a href="{{ path('app_user_index') }}"
+                           class="flex items-center space-x-3 space-x-reverse px-4 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700 transition-all duration-200 group">
+                            <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                            </svg>
+                            <span class="font-medium">کاربران</span>
+                        </a>
+                    {% endif %}
+
+                    {% if is_granted('ROLE_DASHBOARD_VIEW') %}
+                        <a href="{{ path('app_report_index') }}"
+                           class="flex items-center space-x-3 space-x-reverse px-4 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700 transition-all duration-200 group">
+                            <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            <span class="font-medium">گزارش</span>
+                        </a>
+                    {% endif %}
+                </nav>
+
+                <!-- Theme Toggle -->
+                <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+                    <button data-controller="theme" data-action="click->theme#toggle"
+                            class="w-full flex items-center justify-center space-x-2 space-x-reverse px-4 py-2.5 text-sm rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200 group">
+                        <span data-theme-target="icon" class="text-gray-700 dark:text-gray-300 group-hover:scale-110 transition-transform">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                            </svg>
+                        </span>
+                        <span class="font-medium text-gray-700 dark:text-gray-300">تغییر تم</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 lg:mr-64 flex flex-col">
+            <!-- PWA Install Banner -->
+            <div data-controller="pwa" data-pwa-target="installBanner" class="hidden bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-4 shadow-lg z-50">
+                <div class="container mx-auto flex items-center justify-between">
+                    <div class="flex items-center space-x-3 space-x-reverse">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                        <div>
+                            <p class="font-semibold">نصب اپلیکیشن</p>
+                            <p class="text-sm text-indigo-100">این سایت را به صفحه اصلی خود اضافه کنید</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <button data-action="click->pwa#install"
+                                class="px-4 py-2 bg-white text-indigo-600 rounded-lg font-semibold hover:bg-indigo-50 transition-colors">
+                            نصب
+                        </button>
+                        <button data-action="click->pwa#dismiss"
+                                class="px-3 py-2 text-white hover:bg-white/20 rounded-lg transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Header -->
+            <header class="sticky top-0 z-30 bg-white dark:bg-gray-800 shadow-md border-b border-gray-200 dark:border-gray-700 backdrop-blur-sm bg-opacity-95 dark:bg-opacity-95">
+                <div class="px-4 sm:px-6 py-3 sm:py-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3 space-x-reverse">
+                            <!-- Mobile Menu Button -->
+                            <button data-mobile-menu-target="menuButton" data-action="click->mobile-menu#toggle" class="lg:hidden p-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                                </svg>
+                            </button>
+                            <h1 class="text-xl font-bold text-gray-800 dark:text-white animate-fade-in">
+                                {% block header %}پنل مدیریت{% endblock %}
+                            </h1>
+                        </div>
+
+                        {% if app.user %}
+                            <div class="flex items-center space-x-4 space-x-reverse">
+                                <button data-pwa-target="installButton"
+                                        data-action="click->pwa#install"
+                                        class="hidden px-4 py-2 text-sm bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-all duration-200 transform hover:scale-105 active:scale-95 flex items-center space-x-2 space-x-reverse">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                    </svg>
+                                    <span>نصب اپ</span>
+                                </button>
+                                <span class="hidden sm:inline text-xs text-gray-600 dark:text-gray-400">
+                                    کاربر: <span class="font-semibold">{{ app.user.displayName ?? app.user.userIdentifier }}</span>
+                                </span>
+                                <a href="{{ logout_path() }}"
+                                   class="px-3 py-1.5 text-sm bg-red-500 hover:bg-red-600 text-white rounded-lg transition-all duration-200 transform hover:scale-105 active:scale-95">
+                                    خروج
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="flex-1 container mx-auto px-4 sm:px-6 py-4 sm:py-8 animate-fade-in-up">
+                {% block body %}{% endblock %}
+            </main>
+
+            <!-- Delete Modal (Global) -->
+            {{ include('_delete_modal.html.twig') }}
+
+            <!-- Footer -->
+            <footer class="mt-auto border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 py-4">
+                <div class="container mx-auto px-6 text-center text-xs text-gray-600 dark:text-gray-400">
+                    <p>© {{ "now"|persian_date("Y") }} سیستم مدیریت انبار - تمام حقوق محفوظ است</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+</body>
 </html>

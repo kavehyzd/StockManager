@@ -1,0 +1,119 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}گزارش موجودی انبار - {{ warehouse.name }}{% endblock %}
+
+{% block header %}گزارش موجودی انبار{% endblock %}
+
+{% block body %}
+    <div class="max-w-7xl mx-auto animate-fade-in-up">
+        <!-- Header -->
+        <div class="mb-6 flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">گزارش موجودی: {{ warehouse.name }}</h1>
+                <p class="text-sm text-gray-600 dark:text-gray-400">کد: {{ warehouse.code }} | شناسه سپیدار: {{ warehouse.sepidarId }}</p>
+            </div>
+            <button onclick="window.print()" 
+                    class="inline-flex items-center space-x-2 space-x-reverse px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                </svg>
+                <span class="font-semibold">پرینت گزارش</span>
+            </button>
+        </div>
+
+        <!-- Inventory Table -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gradient-to-r from-green-500 to-emerald-500">
+                        <tr>
+                            <th class="px-6 py-4 text-right text-sm font-bold text-white uppercase">ردیف</th>
+                            <th class="px-6 py-4 text-right text-sm font-bold text-white uppercase">نام محصول</th>
+                            <th class="px-6 py-4 text-right text-sm font-bold text-white uppercase">بارکد</th>
+                            <th class="px-6 py-4 text-right text-sm font-bold text-white uppercase">شناسه سپیدار</th>
+                            <th class="px-6 py-4 text-right text-sm font-bold text-white uppercase">موجودی</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                        {% if inventory is not empty %}
+                            {% for item in inventory %}
+                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white font-medium">
+                                        {{ loop.index }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                                        {{ item.productName }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
+                                        <span class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded font-mono">{{ item.barcode ?? '-' }}</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
+                                        {{ item.sepidarId }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-green-600 dark:text-green-400">
+                                        {{ item.totalQuantity|number_format(0) }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            <tr class="bg-gray-100 dark:bg-gray-700 font-bold">
+                                <td colspan="4" class="px-6 py-4 text-right text-sm text-gray-900 dark:text-white">
+                                    مجموع:
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 dark:text-green-400">
+                                    {% set total = 0 %}
+                                    {% for item in inventory %}
+                                        {% set total = total + item.totalQuantity %}
+                                    {% endfor %}
+                                    {{ total|number_format(0) }}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="px-6 py-12 text-center">
+                                    <div class="flex flex-col items-center space-y-3">
+                                        <svg class="w-16 h-16 text-gray-400 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                                        </svg>
+                                        <p class="text-gray-500 dark:text-gray-400">هیچ موجودی ثبت نشده است</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="mt-6">
+            <a href="{{ path('app_warehouse_show', {'id': warehouse.id}) }}"
+               class="inline-flex items-center space-x-2 space-x-reverse text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+                <span>بازگشت به جزئیات انبار</span>
+            </a>
+        </div>
+    </div>
+
+    <style>
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .max-w-7xl, .max-w-7xl * {
+                visibility: visible;
+            }
+            .max-w-7xl {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            button {
+                display: none;
+            }
+        }
+    </style>
+{% endblock %}
+

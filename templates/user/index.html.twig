@@ -1,0 +1,166 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}مدیریت کاربران{% endblock %}
+
+{% block header %}مدیریت کاربران{% endblock %}
+
+{% block body %}
+    <div class="max-w-7xl mx-auto animate-fade-in-up">
+        <!-- Header Section -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-2 flex items-center space-x-3 space-x-reverse">
+                        <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                            </svg>
+                        </div>
+                        <span>لیست کاربران</span>
+                    </h1>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mr-16">مدیریت و کنترل دسترسی کاربران سیستم</p>
+                </div>
+                {% if is_granted('ROLE_USER_MANAGE') %}
+                    <a href="{{ path('app_user_new') }}" 
+                       class="group inline-flex items-center space-x-2 space-x-reverse px-6 py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 hover:scale-105">
+                        <svg class="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <span class="font-semibold">کاربر جدید</span>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Users Cards Grid -->
+        {% if users is not empty %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                {% for user in users %}
+                    <div class="group bg-white dark:bg-gray-800 rounded-2xl shadow-md hover:shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden transition-all duration-500 transform hover:-translate-y-2 hover:scale-[1.02] animate-fade-in-up" style="animation-delay: {{ loop.index * 0.1 }}s">
+                        <!-- Card Header -->
+                        <div class="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-6 relative overflow-hidden">
+                            <div class="absolute inset-0 bg-black opacity-10"></div>
+                            <div class="relative flex items-center space-x-4 space-x-reverse">
+                                <div class="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center border-2 border-white/30 shadow-lg transform group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+                                    <span class="text-white font-bold text-2xl">
+                                        {{ user.displayName|slice(0, 1)|upper }}
+                                    </span>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-bold text-white mb-1">{{ user.displayName }}</h3>
+                                    <p class="text-xs text-white/80">شناسه: #{{ user.id }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="p-6">
+                            <!-- Roles -->
+                            {% set roleLabels = {
+                                'ROLE_DASHBOARD_VIEW': 'مشاهده داشبورد',
+                                'ROLE_INVENTORY_VIEW': 'انبارگردانی - مشاهده',
+                                'ROLE_INVENTORY_EDIT': 'انبارگردانی - ثبت/ویرایش',
+                                'ROLE_PRODUCT_VIEW': 'محصولات - مشاهده',
+                                'ROLE_PRODUCT_MANAGE': 'محصولات - ایجاد/ویرایش/حذف',
+                                'ROLE_PRODUCT_IMPORT_EXPORT': 'محصولات - ورود/خروج اکسل',
+                                'ROLE_WAREHOUSE_VIEW': 'انبارها - مشاهده',
+                                'ROLE_WAREHOUSE_MANAGE': 'انبارها - ایجاد/ویرایش/حذف',
+                                'ROLE_USER_VIEW': 'کاربران - مشاهده',
+                                'ROLE_USER_MANAGE': 'کاربران - ایجاد/ویرایش/حذف',
+                                'ROLE_ADMIN': 'مدیر ارشد',
+                                'ROLE_USER': 'کاربر'
+                            } %}
+                            <div class="mb-4">
+                                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-2">نقش‌ها</label>
+                                <div class="flex flex-wrap gap-2">
+                                    {% for role in user.roles %}
+                                        <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm bg-gradient-to-r from-blue-100 to-blue-200 text-blue-800 dark:from-blue-900 dark:to-blue-800 dark:text-blue-200">
+                                            {{ roleLabels[role] ?? role }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- Work Summary -->
+                            {% if userSummaries[user.id] is defined %}
+                                {% set summary = userSummaries[user.id] %}
+                                <div class="mb-4 p-4 bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-lg border border-indigo-200 dark:border-indigo-800">
+                                    <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-3">خلاصه کارکرد</label>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">مجموع تعداد</p>
+                                            <p class="text-lg font-bold text-indigo-600 dark:text-indigo-400">{{ summary.totalQuantity|number_format(0) }}</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">تعداد محصولات</p>
+                                            <p class="text-lg font-bold text-purple-600 dark:text-purple-400">{{ summary.totalProducts }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <!-- Actions -->
+                            <div class="flex items-center justify-end space-x-2 space-x-reverse pt-4 border-t border-gray-200 dark:border-gray-700">
+                                <a href="{{ path('app_user_show', {'id': user.id}) }}" 
+                                   class="flex-1 group/btn inline-flex items-center justify-center space-x-2 space-x-reverse px-4 py-2.5 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-600 dark:text-blue-400 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-sm hover:shadow-md">
+                                    <svg class="w-4 h-4 group-hover/btn:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                    <span class="text-sm font-medium">مشاهده</span>
+                                </a>
+                                {% if is_granted('ROLE_USER_MANAGE') %}
+                                    <a href="{{ path('app_user_edit', {'id': user.id}) }}" 
+                                       class="flex-1 group/btn inline-flex items-center justify-center space-x-2 space-x-reverse px-4 py-2.5 bg-green-50 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/50 text-green-600 dark:text-green-400 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-sm hover:shadow-md">
+                                        <svg class="w-4 h-4 group-hover/btn:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
+                                        <span class="text-sm font-medium">ویرایش</span>
+                                    </a>
+                                    {{ include('user/_delete_form.html.twig', {'user': user}) }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Empty State -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-12 text-center animate-fade-in-up">
+                <div class="max-w-md mx-auto">
+                    <div class="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 rounded-full flex items-center justify-center">
+                        <svg class="w-12 h-12 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">هیچ کاربری ثبت نشده است</h3>
+                    <p class="text-gray-500 dark:text-gray-400 mb-6">برای شروع، اولین کاربر را ایجاد کنید</p>
+                    <a href="{{ path('app_user_new') }}" 
+                       class="inline-flex items-center space-x-2 space-x-reverse px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 hover:scale-105">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <span class="font-semibold">ایجاد کاربر جدید</span>
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+    </style>
+{% endblock %}

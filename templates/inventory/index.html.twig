@@ -1,0 +1,116 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}انبارگردانی{% endblock %}
+
+{% block header %}انبارگردانی{% endblock %}
+
+{% block body %}
+    <div class="max-w-4xl mx-auto animate-fade-in-up" data-controller="inventory" data-inventory-is-admin-value="{{ is_granted('ROLE_ADMIN') ? 'true' : 'false' }}" data-inventory-csrf-token-value="{{ csrf_token('delete_counter') }}">
+        <!-- Search Section -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4">جستجوی محصول</h2>
+            <div class="flex gap-3">
+                <input type="text" 
+                       id="productSearch" 
+                       data-inventory-target="searchInput"
+                       placeholder="نام یا بارکد محصول را وارد کنید..."
+                       class="flex-1 px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:border-transparent transition-all duration-200"
+                       autocomplete="off">
+                <button type="button" 
+                        data-action="click->inventory#search"
+                        class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all duration-200 transform hover:scale-105 active:scale-95 font-medium">
+                    جستجو
+                </button>
+            </div>
+            
+            <!-- Search Results -->
+            <div id="searchResults" data-inventory-target="searchResults" class="mt-4 hidden"></div>
+        </div>
+
+        <!-- Product Info Section -->
+        <div id="productInfo" data-inventory-target="productInfo" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 mb-6 hidden">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-white" data-inventory-target="productName"></h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                        بارکد: <span class="font-mono" data-inventory-target="productBarcode"></span>
+                    </p>
+                </div>
+                <div class="text-left">
+                    <p class="text-xs text-gray-500 dark:text-gray-400">مجموع موجودی</p>
+                    <p class="text-2xl font-bold text-blue-600 dark:text-blue-400" data-inventory-target="totalQuantity">0</p>
+                </div>
+            </div>
+
+            <!-- Barcode Input (if not exists) -->
+            <div id="barcodeSection" data-inventory-target="barcodeSection" class="mb-4 hidden">
+                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                    ثبت بارکد محصول
+                </label>
+                <div class="flex gap-3">
+                    <input type="text" 
+                           id="barcodeInput" 
+                           data-inventory-target="barcodeInput"
+                           placeholder="بارکد را وارد کنید..."
+                           class="flex-1 px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:border-transparent transition-all duration-200">
+                    <button type="button" 
+                            data-action="click->inventory#saveBarcode"
+                            class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-all duration-200 transform hover:scale-105 active:scale-95 font-medium">
+                        ثبت بارکد
+                    </button>
+                </div>
+            </div>
+
+            <!-- Count Form -->
+            <div id="countForm" data-inventory-target="countForm" class="hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                            تعداد
+                        </label>
+                        <input type="number" 
+                               id="quantityInput" 
+                               data-inventory-target="quantityInput"
+                               min="1"
+                               placeholder="تعداد را وارد کنید..."
+                               class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:border-transparent transition-all duration-200">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                            کد انبار
+                        </label>
+                        <input type="text" 
+                               id="warehouseInput" 
+                               data-inventory-target="warehouseInput"
+                               placeholder="کد انبار را وارد کنید..."
+                               class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:border-transparent transition-all duration-200">
+                    </div>
+                </div>
+                <button type="button" 
+                        data-action="click->inventory#saveCount"
+                        class="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all duration-200 transform hover:scale-105 active:scale-95 font-medium text-base">
+                    ثبت شمارش
+                </button>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div id="historySection" data-inventory-target="historySection" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hidden">
+            <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">تاریخچه شمارش‌ها</h3>
+            <div id="historyList" data-inventory-target="historyList" class="space-y-3"></div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" data-inventory-target="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg p-6 flex flex-col items-center">
+                <div class="spinner w-12 h-12 border-4 border-blue-200 dark:border-blue-800 border-t-blue-600 dark:border-t-blue-400 rounded-full mb-4"></div>
+                <p class="text-gray-700 dark:text-gray-300">در حال پردازش...</p>
+            </div>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div id="messageContainer" data-inventory-target="messageContainer" class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 hidden"></div>
+    </div>
+{% endblock %}
+
+

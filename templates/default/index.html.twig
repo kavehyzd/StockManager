@@ -1,0 +1,390 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}داشبورد{% endblock %}
+
+{% block header %}داشبورد{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block body %}
+    <div class="max-w-7xl mx-auto animate-fade-in-up">
+        <!-- Welcome Section -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-3">
+                خوش آمدید! 👋
+            </h1>
+            <p class="text-base text-gray-600 dark:text-gray-400">
+                به پنل مدیریت انبار خوش آمدید
+            </p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            {% if is_granted('ROLE_PRODUCT_VIEW') %}
+            <!-- Products Card -->
+            <a href="{{ path('app_product_index') }}" 
+               class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 card-hover group">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1">محصولات</p>
+                        <h3 class="text-2xl font-bold text-gray-800 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                            مدیریت
+                        </h3>
+                    </div>
+                    <div class="p-3 bg-blue-100 dark:bg-blue-900 rounded-full group-hover:scale-110 transition-transform">
+                        <svg class="w-7 h-7 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-blue-600 dark:text-blue-400 font-medium">
+                    <span>مشاهده محصولات</span>
+                    <svg class="w-5 h-5 mr-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </div>
+            </a>
+            {% endif %}
+
+            {% if is_granted('ROLE_WAREHOUSE_VIEW') %}
+            <!-- Warehouses Card -->
+            <a href="{{ path('app_warehouse_index') }}" 
+               class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 card-hover group">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1">انبارها</p>
+                        <h3 class="text-2xl font-bold text-gray-800 dark:text-white group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors">
+                            مدیریت
+                        </h3>
+                    </div>
+                    <div class="p-3 bg-green-100 dark:bg-green-900 rounded-full group-hover:scale-110 transition-transform">
+                        <svg class="w-7 h-7 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-green-600 dark:text-green-400 font-medium">
+                    <span>مشاهده انبارها</span>
+                    <svg class="w-5 h-5 mr-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </div>
+            </a>
+            {% endif %}
+
+            {% if is_granted('ROLE_INVENTORY_VIEW') %}
+            <!-- Inventory Card -->
+            <a href="{{ path('app_inventory_index') }}" 
+               class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 card-hover group">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1">انبارگردانی</p>
+                        <h3 class="text-2xl font-bold text-gray-800 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                            شروع
+                        </h3>
+                    </div>
+                    <div class="p-3 bg-purple-100 dark:bg-purple-900 rounded-full group-hover:scale-110 transition-transform">
+                        <svg class="w-7 h-7 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-purple-600 dark:text-purple-400 font-medium">
+                    <span>شروع شمارش</span>
+                    <svg class="w-5 h-5 mr-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </div>
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Warehouse Counts Section -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
+            <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4">مجموع کالاهای شمارش شده هر انبار</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% if warehouseCounts is not empty %}
+                    {% for warehouseCount in warehouseCounts %}
+                        <div class="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-700 dark:to-gray-800 rounded-lg border border-blue-200 dark:border-gray-600">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ warehouseCount.name }}</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">کد: {{ warehouseCount.code }}</p>
+                                </div>
+                                <div class="text-left">
+                                    <p class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ warehouseCount.total|number_format(0) }}</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">عدد</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-gray-500 dark:text-gray-400 text-sm col-span-full text-center py-4">هیچ شمارشی ثبت نشده است</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- User Counts List -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4">لیست کاربران شمارش‌کننده</h2>
+                <div class="space-y-3 max-h-96 overflow-y-auto">
+                    {% if userCounts is not empty %}
+                        {% for userCount in userCounts %}
+                            <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                <div class="flex items-center space-x-3 space-x-reverse">
+                                    <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+                                        <span class="text-blue-600 dark:text-blue-400 font-semibold">{{ (userCount.displayName ?? userCount.username)|slice(0, 1)|upper }}</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-800 dark:text-white">{{ userCount.displayName ?? userCount.username }}</p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">کاربر شمارش‌کننده</p>
+                                    </div>
+                                </div>
+                                <div class="text-left">
+                                    <p class="text-lg font-bold text-blue-600 dark:text-blue-400">{{ userCount.totalQuantity|number_format(0) }}</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">مجموع تعداد</p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-gray-500 dark:text-gray-400 text-sm text-center py-4">هیچ شمارشی ثبت نشده است</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- User Chart -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4">نمودار کاربران شمارش‌کننده</h2>
+                <div style="height: 300px; position: relative;">
+                    <canvas id="userChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Chart -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
+            <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4">نمودار شمارش روزانه (۲۰ روز گذشته)</h2>
+            <div class="text-sm text-gray-500 dark:text-gray-400 mb-2">مقادیر بر اساس مجموع کل شمارش شده در هر روز</div>
+            <div style="height: 400px; position: relative;">
+                <canvas id="dailyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold">دسترسی سریع</h3>
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {% if is_granted('ROLE_PRODUCT_MANAGE') %}
+                    <a href="{{ path('app_product_new') }}" 
+                       class="block px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-all duration-200 backdrop-blur-sm text-sm">
+                        ایجاد محصول جدید
+                    </a>
+                {% endif %}
+                {% if is_granted('ROLE_WAREHOUSE_MANAGE') %}
+                    <a href="{{ path('app_warehouse_new') }}" 
+                       class="block px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-all duration-200 backdrop-blur-sm text-sm">
+                        ایجاد انبار جدید
+                    </a>
+                {% endif %}
+                {% if is_granted('ROLE_INVENTORY_VIEW') %}
+                    <a href="{{ path('app_inventory_index') }}" 
+                       class="block px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-all duration-200 backdrop-blur-sm text-sm">
+                        انبارگردانی
+                    </a>
+                {% endif %}
+                {% if is_granted('ROLE_PRODUCT_IMPORT_EXPORT') %}
+                    <a href="{{ path('app_product_import') }}" 
+                       class="block px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-all duration-200 backdrop-blur-sm text-sm">
+                        وارد کردن از اکسل
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // صبر کردن تا Chart.js لود شود
+        document.addEventListener('DOMContentLoaded', function() {
+            // نمودار روزانه
+            const dailyCtx = document.getElementById('dailyChart');
+            if (dailyCtx && typeof Chart !== 'undefined') {
+                const dailyData = {{ dailyChartData|json_encode|raw }};
+                const dailyAverage = {{ dailyAverage|json_encode|raw }};
+                const dailyChart = new Chart(dailyCtx, {
+                    type: 'line',
+                    data: {
+                        labels: {{ dailyChartLabels|json_encode|raw }},
+                        datasets: [{
+                            label: 'مجموع شمارش روزانه',
+                            data: dailyData,
+                            borderColor: 'rgb(59, 130, 246)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: 'rgb(59, 130, 246)',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2
+                        }, {
+                            label: 'میانگین ۲۰ روزه',
+                            data: Array.from({length: dailyData.length}, () => dailyAverage),
+                            borderColor: 'rgba(16, 185, 129, 0.9)',
+                            borderDash: [6, 6],
+                            pointRadius: 0,
+                            tension: 0,
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top',
+                                labels: {
+                                    font: {
+                                        family: 'Vazir',
+                                        size: 12
+                                    },
+                                    color: document.documentElement.classList.contains('dark') ? '#e5e7eb' : '#374151'
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: document.documentElement.classList.contains('dark') ? '#1f2937' : '#fff',
+                                titleColor: document.documentElement.classList.contains('dark') ? '#e5e7eb' : '#374151',
+                                bodyColor: document.documentElement.classList.contains('dark') ? '#e5e7eb' : '#374151',
+                                borderColor: 'rgb(59, 130, 246)',
+                                borderWidth: 1,
+                                padding: 12,
+                                font: {
+                                    family: 'Vazir'
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    color: document.documentElement.classList.contains('dark') ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+                                },
+                                ticks: {
+                                    color: document.documentElement.classList.contains('dark') ? '#9ca3af' : '#6b7280',
+                                    font: {
+                                        family: 'Vazir',
+                                        size: 11
+                                    }
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1,
+                                    color: document.documentElement.classList.contains('dark') ? '#9ca3af' : '#6b7280',
+                                    font: {
+                                        family: 'Vazir',
+                                        size: 11
+                                    }
+                                },
+                                grid: {
+                                    color: document.documentElement.classList.contains('dark') ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // نمودار کاربران
+            const userCtx = document.getElementById('userChart');
+            if (userCtx && typeof Chart !== 'undefined') {
+                const userChart = new Chart(userCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: {{ userChartLabels|json_encode|raw }},
+                        datasets: [{
+                            label: 'تعداد شمارش',
+                            data: {{ userChartData|json_encode|raw }},
+                            backgroundColor: [
+                                'rgba(59, 130, 246, 0.8)',
+                                'rgba(16, 185, 129, 0.8)',
+                                'rgba(245, 158, 11, 0.8)',
+                                'rgba(239, 68, 68, 0.8)',
+                                'rgba(139, 92, 246, 0.8)',
+                                'rgba(236, 72, 153, 0.8)',
+                            ],
+                            borderColor: [
+                                'rgb(59, 130, 246)',
+                                'rgb(16, 185, 129)',
+                                'rgb(245, 158, 11)',
+                                'rgb(239, 68, 68)',
+                                'rgb(139, 92, 246)',
+                                'rgb(236, 72, 153)',
+                            ],
+                            borderWidth: 2,
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: document.documentElement.classList.contains('dark') ? '#1f2937' : '#fff',
+                                titleColor: document.documentElement.classList.contains('dark') ? '#e5e7eb' : '#374151',
+                                bodyColor: document.documentElement.classList.contains('dark') ? '#e5e7eb' : '#374151',
+                                borderColor: 'rgb(59, 130, 246)',
+                                borderWidth: 1,
+                                padding: 12,
+                                font: {
+                                    family: 'Vazir'
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    color: document.documentElement.classList.contains('dark') ? '#9ca3af' : '#6b7280',
+                                    font: {
+                                        family: 'Vazir',
+                                        size: 11
+                                    }
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1,
+                                    color: document.documentElement.classList.contains('dark') ? '#9ca3af' : '#6b7280',
+                                    font: {
+                                        family: 'Vazir',
+                                        size: 11
+                                    }
+                                },
+                                grid: {
+                                    color: document.documentElement.classList.contains('dark') ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+{% endblock %}

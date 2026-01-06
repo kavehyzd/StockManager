@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ایجاد محصول جدید{% endblock %}
+
+{% block header %}ایجاد محصول جدید{% endblock %}
+
+{% block body %}
+    <div class="max-w-2xl mx-auto animate-fade-in-up">
+        <!-- Back Button -->
+        <div class="mb-6">
+            <a href="{{ path('app_product_index') }}"
+               class="inline-flex items-center space-x-2 space-x-reverse text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+                <span>بازگشت به لیست</span>
+            </a>
+        </div>
+
+        <!-- Form Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden card-hover">
+            <div class="px-8 py-6 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-700 dark:to-gray-800">
+                <h1 class="text-2xl font-bold text-gray-800 dark:text-white flex items-center space-x-3 space-x-reverse">
+                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span>ایجاد محصول جدید</span>
+                </h1>
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">اطلاعات محصول جدید را وارد کنید</p>
+            </div>
+
+            <div class="px-8 py-6">
+                {{ include('product/_form.html.twig') }}
+            </div>
+        </div>
+    </div>
+{% endblock %}
